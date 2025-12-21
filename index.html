@@ -1,30 +1,21 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Target Device</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <style>
-body {
-  background:#020617;
-  color:white;
-  font-family:Arial;
-  text-align:center;
-  padding:20px;
+body{
+  background:#020617;color:#fff;font-family:Arial;
+  text-align:center;padding:20px
 }
-button {
-  padding:15px 30px;
-  font-size:18px;
-  border:none;
-  border-radius:10px;
-  background:#22c55e;
+button{
+  padding:15px 30px;font-size:18px;border:none;
+  border-radius:10px;background:#22c55e;cursor:pointer
 }
-.card {
-  background:#0f172a;
-  padding:15px;
-  border-radius:10px;
-  margin-top:15px;
+.card{
+  background:#0f172a;padding:15px;border-radius:10px;margin-top:15px
 }
 </style>
 </head>
@@ -32,52 +23,56 @@ button {
 
 <h2>Target Device</h2>
 <button id="btn">Mulai Kirim</button>
-
 <div class="card" id="status">Status: idle</div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
 import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-database.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyA_iIgf0BBm-wMWS81hT6Eknw9NX2FMVCI",
-  authDomain: "testrackcamera.firebaseapp.com",
-  databaseURL: "https://testrackcamera-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "testrackcamera",
-  storageBucket: "testrackcamera.firebasestorage.app",
-  messagingSenderId: "66573113204",
-  appId: "1:66573113204:web:55cdd8ce6812869a6d7e21"
-};
+document.addEventListener("DOMContentLoaded", () => {
 
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
+  const firebaseConfig = {
+    apiKey: "AIzaSyA_iIgf0BBm-wMWS81hT6Eknw9NX2FMVCI",
+    authDomain: "testrackcamera.firebaseapp.com",
+    databaseURL: "https://testrackcamera-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "testrackcamera",
+    appId: "1:66573113204:web:55cdd8ce6812869a6d7e21"
+  };
 
-// AUTO DEVICE ID
-let deviceId = localStorage.getItem("deviceId");
-if (!deviceId) {
-  deviceId = "device_" + Math.random().toString(36).slice(2, 8);
-  localStorage.setItem("deviceId", deviceId);
-}
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
 
-document.getElementById("btn").onclick = async () => {
-  status.innerText = "Mengambil data...";
+  // DEVICE ID PERSISTEN
+  let deviceId = localStorage.getItem("deviceId");
+  if(!deviceId){
+    deviceId = "device_" + Math.random().toString(36).slice(2,8);
+    localStorage.setItem("deviceId", deviceId);
+  }
 
-  navigator.geolocation.getCurrentPosition(async pos => {
-    const battery = await navigator.getBattery();
+  const btn = document.getElementById("btn");
+  const status = document.getElementById("status");
 
-    await set(ref(db, "tracking/" + deviceId), {
-      lat: pos.coords.latitude,
-      lng: pos.coords.longitude,
-      battery: Math.round(battery.level * 100),
-      lastUpdate: Date.now()
+  btn.addEventListener("click", () => {
+    status.innerText = "Mengambil lokasi & baterai...";
+
+    navigator.geolocation.getCurrentPosition(async pos => {
+      const battery = await navigator.getBattery();
+
+      await set(ref(db, "tracking/" + deviceId), {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        battery: Math.round(battery.level * 100),
+        lastUpdate: Date.now()
+      });
+
+      status.innerText = "Data terkirim (" + deviceId + ")";
+    }, err => {
+      alert("GPS error: " + err.message);
     });
-
-    status.innerText = "Data terkirim (" + deviceId + ")";
-  }, () => {
-    alert("Izin lokasi ditolak");
   });
-};
+
+});
 </script>
 
 </body>
-  </html>
+</html>
